@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동네 배송 동선 최적화 지도</title>
+<meta name="description" content="가상 마을에서 배달 순서를 비교해 보는 수업용 정적 웹 예제">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f7a5a'/%3E%3Cpath d='M8 23V10h10v8h6' fill='none' stroke='white' stroke-width='3'/%3E%3Ccircle cx='8' cy='23' r='3' fill='white'/%3E%3Ccircle cx='24' cy='18' r='3' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <h1>🛵 동네 배송 동선 최적화 지도</h1>
+  <p>주소를 넣으면 가상 마을 ‘행복구’ 지도에 위치를 찍고, 도로 거리와 도착 약속을 계산해 배달 순서를 제안합니다.</p>
+  <p class="verline"><span class="ver" id="appVersion">v5.1 · 5주차 공개본</span> <span>수업용 가상 자료 · 실제 길 안내 아님</span> <a href="./about.html">사용 안내</a></p>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <div class="mapwrap"><canvas id="map" role="img" aria-label="행복구 배달 지도. 가게와 배달지 위치, 추천 경로를 보여 줘요. 지도에서 하는 추가·삭제·순서 바꾸기는 오른쪽 배달지 목록과 주소 입력칸에서도 키보드로 할 수 있어요."></canvas></div>
+      <div class="coord" id="coord">지도 위에 마우스를 올리면 주소와 위도·경도가 보여요.</div>
+      <p class="hint">지도를 누르면 가장 가까운 도로 주소로 배달지 추가 · 점을 끌어 옮기기 · 점을 두 번 누르면 삭제</p>
+      <div class="legend">
+        <span class="lg-opt">추천 경로</span>
+        <span class="lg-raw">평소 순서</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>결과</h2>
+      <div id="result"></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2><span class="step">1</span><label for="depotAddr">우리 가게 주소</label></h2>
+      <div class="row">
+        <input type="text" id="depotAddr" list="placeList" maxlength="40" placeholder="예) 행복꽃집 또는 중앙대로 162" aria-describedby="depotPreview">
+        <button id="btnDepot">설정</button>
+      </div>
+      <div class="preview" id="depotPreview" aria-live="polite"></div>
+      <div class="depotInfo" id="depotInfo"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">2</span><label for="addr">배달지 주소 추가</label></h2>
+      <div class="row">
+        <input type="text" id="addr" list="placeList" maxlength="40" placeholder="예) 장미아파트 103동 또는 학교길 74" aria-describedby="addrPreview">
+        <button class="primary" id="btnAdd">＋ 추가</button>
+      </div>
+      <div class="preview" id="addrPreview" aria-live="polite"></div>
+      <div id="addWinSlot" class="addwin"><span>도착 약속</span></div>
+      <details>
+        <summary>이 지도에 있는 도로·건물 보기</summary>
+        <div class="addrhelp" id="addrHelp"></div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">3</span>배달지 목록 <span class="method" id="count"></span></h2>
+      <p class="hint" style="margin:-4px 0 8px">▲▼로 <b>평소에 돌던 순서</b>를 맞추면 추천 경로와 비교해 드려요. ⏰에서 도착 약속도 정할 수 있어요.</p>
+      <ul class="stops" id="stopList"></ul>
+      <div class="btns" style="margin-top:10px">
+        <button id="btnSample">예시 넣어 보기</button>
+        <button id="btnClearStops">배달지 모두 지우기</button>
+      </div>
+    </div>
+
+    <div class="card" id="saveCard">
+      <h2>💾 저장</h2>
+      <p class="hint" style="margin:-4px 0 8px">배달지를 바꾼 뒤 <b>[브라우저 저장]</b>을 눌러야 새로고침해도 남아요.</p>
+      <p class="savestat" id="saveStatus" role="status" aria-live="polite"></p>
+      <div class="btns">
+        <button class="primary" id="btnSave">브라우저 저장</button>
+        <button id="btnBackup">JSON 백업 내려받기</button>
+      </div>
+      <p class="hint">브라우저 저장은 지금 접속한 주소의 이 브라우저에만 남아요. 다른 기기와 자동으로 동기화되지 않아요. 실제 고객 이름·전화번호는 넣지 마세요.</p>
+      <div class="restore">
+        <h3>📂 백업 파일로 복구</h3>
+        <label for="restoreFile">백업 JSON 파일 선택 (선택만 해서는 목록이 바뀌지 않아요)</label>
+        <input type="file" id="restoreFile" accept=".json,application/json">
+        <p class="savestat" id="restorePreview" role="status" aria-live="polite" style="margin-top:8px">파일을 고르면 검사한 뒤 미리보기를 보여 드려요.</p>
+        <div class="btns">
+          <button class="primary" id="btnApply" disabled>이 파일로 전체 교체 적용</button>
+          <button id="btnCancel" disabled>취소</button>
+          <button id="btnUndo" disabled>방금 복원 되돌리기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>옵션</h2>
+      <div class="checks">
+        <label class="starttime">🕘 가게 출발 시각 <input type="time" id="sStart" value="09:00" step="600"></label>
+        <label><input type="checkbox" id="sReturn" checked> 배달 끝나고 가게로 돌아오기</label>
+        <label><input type="checkbox" id="sShowRaw" checked> 지도에 평소 순서도 같이 보기</label>
+      </div>
+      <details>
+        <summary>고급: 자체 시험 · 저장 자료 삭제 · 실패 연습</summary>
+        <div class="btns" style="margin-top:8px">
+          <button id="btnTest">계산 시험 실행</button>
+          <button id="btnClearAll">이 지도의 저장 자료 삭제</button>
+        </div>
+        <label style="display:block;margin-top:8px;font-size:.88rem"><input type="checkbox" id="sFailSave"> 모의 저장 실패 (연습용: 켜면 저장할 때 일부러 실패해요)</label>
+        <pre id="testOut"></pre>
+      </details>
+    </div>
+  </aside>
+</main>
+<datalist id="placeList"></datalist>
+
+<script src="./app.js"></script>
+</body>
+</html>

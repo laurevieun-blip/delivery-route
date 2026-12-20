@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사용 안내 · 동네 배송 동선 최적화 지도</title>
+<meta name="description" content="가상 마을에서 배달 순서를 비교해 보는 수업용 정적 웹 예제">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f7a5a'/%3E%3Cpath d='M8 23V10h10v8h6' fill='none' stroke='white' stroke-width='3'/%3E%3Ccircle cx='8' cy='23' r='3' fill='white'/%3E%3Ccircle cx='24' cy='18' r='3' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <h1>사용 안내</h1>
+  <p class="verline"><span class="ver" id="appVersion">v5.1 · 5주차 공개본</span> <a href="./index.html">지도로 돌아가기</a></p>
+</header>
+<main class="about">
+  <section class="card" id="usage">
+    <h2>사용 범위</h2>
+    <p>배달 순서를 감으로 정하는 동네 가게를 떠올리며 만든 수업용 예제입니다. 평소 순서와 제안한 순서의 거리와 도착 시각을 비교할 수 있습니다.</p>
+    <p>지도는 가상 마을 ‘가상시 행복구’입니다. 실제 주소를 찾거나 실제 배달길을 안내하지 않습니다.</p>
+  </section>
+  <section class="card" id="features">
+    <h2>할 수 있는 일</h2>
+    <ul>
+      <li>이 지도에 있는 주소나 건물 이름으로 배달지 추가하기</li>
+      <li>배달지마다 도착 약속 시간 정하기</li>
+      <li>평소 순서와 제안한 순서 비교하기</li>
+      <li>브라우저에 저장하기, JSON 파일로 백업하고 복구하기</li>
+    </ul>
+  </section>
+  <section class="card" id="storage">
+    <h2>저장되는 곳</h2>
+    <p>[브라우저 저장]을 누르면 지금 접속한 주소의 이 브라우저에만 저장됩니다. 다른 기기나 다른 사람과 자동으로 공유되지 않습니다.</p>
+    <p>사이트 데이터를 지우면 저장한 목록도 사라질 수 있습니다. 필요한 목록은 [JSON 백업 내려받기]로 따로 보관하세요. 주소가 바뀌면 백업 파일로 직접 옮겨야 합니다.</p>
+    <p>저장 자료를 지우려면 지도 화면의 옵션 → 고급 → [이 지도의 저장 자료 삭제]를 누르세요. 내려받은 백업 파일은 따로 지워야 합니다.</p>
+  </section>
+  <section class="card" id="privacy">
+    <h2>개인정보</h2>
+    <p>로그인이 없고, 입력한 목록을 서버로 보내는 기능도 없습니다. 저장 자료와 백업 파일은 암호화되지 않으니 실제 고객의 이름, 전화번호, 주소는 넣지 마세요.</p>
+  </section>
+  <section class="card" id="source">
+    <h2>자료 출처</h2>
+    <p>도로 15개와 건물 16곳은 이 예제를 위해 직접 만든 가상 자료입니다. 위도와 경도도 가상 기준점에서 계산한 값입니다. 외부 지도와 외부 API는 쓰지 않습니다.</p>
+  </section>
+  <section class="card" id="limits">
+    <h2>한계</h2>
+    <ul>
+      <li>배달지가 9곳 이하면 가능한 순서를 모두 비교합니다. 10곳부터는 근사 계산이라 더 나은 순서가 있을 수 있습니다.</li>
+      <li>도착 약속이 있으면 늦는 시간을 먼저 줄이고, 그다음 거리를 줄입니다.</li>
+      <li>교통 상황, 신호, 주차는 계산하지 않습니다. 시간과 비용은 시속 20km, 배달지당 3분, 연비 12km/L, 휘발유 1,650원, 월 25일로 가정한 값입니다.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
